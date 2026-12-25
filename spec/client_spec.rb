@@ -193,6 +193,13 @@ RSpec.describe Redlock::Client do
           lock_info = lock_manager.lock(resource_key, ttl, extend: lock_info, extend_life: true)
           expect(lock_info).not_to be_nil
         end
+
+        it "doesn't take a lock that was lost" do
+          lock_info = lock_manager.lock(resource_key, ttl)
+          lock_manager.unlock(lock_info)
+          allow(lock_manager).to receive(:warn)
+          expect(lock_manager.lock(resource_key, ttl, extend: lock_info, extend_life: true)).to eq(false)
+        end
       end
 
       context 'when extend_only_if_life flag is given' do
@@ -203,6 +210,13 @@ RSpec.describe Redlock::Client do
           expect(lock_manager).to receive(:warn).with(/DEPRECATION WARNING: The `extend_only_if_life`/)
           lock_info = lock_manager.lock(resource_key, ttl, extend: lock_info, extend_only_if_life: true)
           expect(lock_info).not_to be_nil
+        end
+
+        it "doesn't take a lock that was lost" do
+          lock_info = lock_manager.lock(resource_key, ttl)
+          lock_manager.unlock(lock_info)
+          allow(lock_manager).to receive(:warn)
+          expect(lock_manager.lock(resource_key, ttl, extend: lock_info, extend_only_if_life: true)).to eq(false)
         end
       end
     end
