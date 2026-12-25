@@ -76,7 +76,6 @@ module Redlock
     # +block+:: an optional block to be executed; after its execution, the lock (if successfully
     # acquired) is automatically unlocked.
     def lock(resource, ttl, options = {}, &block)
-      lock_info = try_lock_instances(resource, ttl, options)
       if options[:extend_only_if_life] && !Gem::Deprecate.skip
         warn 'DEPRECATION WARNING: The `extend_only_if_life` option has been renamed `extend_only_if_locked`.'
         options[:extend_only_if_locked] = options[:extend_only_if_life]
@@ -85,6 +84,8 @@ module Redlock
         warn 'DEPRECATION WARNING: The `extend_life` option has been renamed `extend_only_if_locked`.'
         options[:extend_only_if_locked] = options[:extend_life]
       end
+
+      lock_info = try_lock_instances(resource, ttl, options)
 
       if block_given?
         begin
